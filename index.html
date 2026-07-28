@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玑哥 · 数字分身</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface-hover: #21262d;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-muted: #7d8590;
+            --accent: #d4a574;
+            --accent-dim: #8b6940;
+            --user-bubble: #1c2128;
+            --bot-bubble: #1a2332;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* 顶部栏 */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--bg);
+        }
+        
+        .header-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .header-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: var(--border);
+        }
+        
+        .btn-accent {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+        }
+        
+        .btn-accent:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        
+        /* 对话区域 */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .message {
+            max-width: 80%;
+            display: flex;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .message.user .message-avatar {
+            background: #2f81f7;
+            color: white;
+        }
+        
+        .message.bot .message-avatar {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+            color: var(--bg);
+        }
+        
+        .message-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .message.user .message-content {
+            background: var(--user-bubble);
+        }
+        
+        .message.bot .message-content {
+            background: var(--bot-bubble);
+            border-color: var(--accent-dim);
+        }
+        
+        /* 欢迎消息 */
+        .welcome {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        
+        .welcome-title {
+            font-size: 24px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        
+        .welcome-desc {
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+        
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+        
+        .suggestion-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .suggestion-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        /* 输入区域 */
+        .input-area {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 12px 20px;
+            flex-shrink: 0;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .input-field {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 42px;
+            max-height: 120px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent);
+        }
+        
+        .send-btn {
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .send-btn:hover:not(:disabled) {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 加载动画 */
+        .typing {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+        
+        .typing span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+        
+        /* API状态指示器 */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .status-dot.ok { background: #3fb950; }
+        .status-dot.warn { background: #d29922; }
+        
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .message { max-width: 92%; }
+            .header-subtitle { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="avatar">玑</div>
+            <div>
+                <div class="header-title">玑哥 · 数字分身</div>
+                <div class="header-subtitle">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">基于431篇文章 · 99万字深度学习</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn" onclick="clearChat()">清空对话</button>
+        </div>
+    </div>
+    
+    <div class="chat-container" id="chatContainer">
+        <div class="welcome" id="welcome">
+            <div class="welcome-title">你好，我是玑哥</div>
+            <div class="welcome-desc">
+                我读完了金渐成公众号431篇文章（约99万字），内化了他的投资逻辑、思维框架和表达风格。<br>
+                你可以像跟玑哥本人聊天一样，问我任何关于投资、仓位管理、风控、市场判断的问题。
+            </div>
+            <div class="suggestions">
+                <div class="suggestion-chip" onclick="sendSuggestion('你怎么看现在的美股？')">怎么看美股？</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('你的仓位管理方法是什么？')">仓位管理</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('金字塔加仓法具体怎么操作？')">金字塔加仓</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('你怎么看比特币？')">怎么看比特币</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('投资最重要的原则是什么？')">投资原则</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('你怎么看黄金？')">怎么看黄金</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="input-area">
+        <div class="input-wrapper">
+            <textarea class="input-field" id="inputField" placeholder="问玑哥任何投资问题..." rows="1"
+                onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+    
+    <script>
+        const sessionId = 'session_' + Date.now();
+        let isWaiting = false;
+        
+        // 检查API状态
+        fetch('/api/status')
+            .then(r => r.json())
+            .then(data => {
+                const dot = document.getElementById('statusDot');
+                const text = document.getElementById('statusText');
+                if (data.api_configured) {
+                    dot.className = 'status-dot ok';
+                    text.textContent = `已连接 · 模型: ${data.model}`;
+                } else {
+                    dot.className = 'status-dot warn';
+                    text.textContent = '未配置API Key · 需设置DEEPSEEK_API_KEY';
+                }
+            });
+        
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+        
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function sendSuggestion(text) {
+            document.getElementById('inputField').value = text;
+            sendMessage();
+        }
+        
+        function appendMessage(role, content) {
+            const container = document.getElementById('chatContainer');
+            const welcome = document.getElementById('welcome');
+            if (welcome) welcome.style.display = 'none';
+            
+            const msg = document.createElement('div');
+            msg.className = `message ${role}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = role === 'user' ? '你' : '玑';
+            
+            const contentEl = document.createElement('div');
+            contentEl.className = 'message-content';
+            contentEl.textContent = content;
+            
+            msg.appendChild(avatar);
+            msg.appendChild(contentEl);
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+            
+            return contentEl;
+        }
+        
+        function appendTyping() {
+            const container = document.getElementById('chatContainer');
+            const welcome = document.getElementById('welcome');
+            if (welcome) welcome.style.display = 'none';
+            
+            const msg = document.createElement('div');
+            msg.className = 'message bot';
+            msg.id = 'typingMessage';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = '玑';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+            
+            msg.appendChild(avatar);
+            msg.appendChild(content);
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function removeTyping() {
+            const typing = document.getElementById('typingMessage');
+            if (typing) typing.remove();
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('inputField');
+            const message = input.value.trim();
+            if (!message || isWaiting) return;
+            
+            isWaiting = true;
+            document.getElementById('sendBtn').disabled = true;
+            input.value = '';
+            input.style.height = 'auto';
+            
+            appendMessage('user', message);
+            appendTyping();
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId
+                    })
+                });
+                
+                const data = await response.json();
+                removeTyping();
+                appendMessage('bot', data.reply);
+            } catch (error) {
+                removeTyping();
+                appendMessage('bot', '网络错误，请稍后重试。');
+            }
+            
+            isWaiting = false;
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
+        
+        async function clearChat() {
+            await fetch('/api/clear', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: sessionId })
+            });
+            location.reload();
+        }
+    </script>
+</body>
+</html>
